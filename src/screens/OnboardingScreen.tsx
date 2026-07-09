@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +12,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, gradients } from '../theme/colors';
 import { fonts } from '../theme/typography';
@@ -17,12 +20,15 @@ import { useApp } from '../context/AppContext';
 import { BackButton, Chip, RowOption } from '../components/ui';
 import { PROVINCES } from '../data/provinces';
 import { AGE_OPTIONS, GRADE_OPTIONS, INTEREST_OPTIONS, ENGLISH_OPTIONS, FINANCE_OPTIONS } from '../data/onboarding';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
 const TOTAL_STEPS = 6;
 
 export default function OnboardingScreen({ navigation }: Props) {
+  useStatusBarStyle('dark-content');
+  const insets = useSafeAreaInsets();
   const app = useApp();
   const { profile, obStep, setObStep, setProfileField, toggleInterest, setOnboarded } = app;
   const [provincePickerOpen, setProvincePickerOpen] = useState(false);
@@ -52,8 +58,8 @@ export default function OnboardingScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.topBar}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
         <BackButton onPress={handleBack} />
         <View style={styles.progressRow}>
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
@@ -228,14 +234,14 @@ export default function OnboardingScreen({ navigation }: Props) {
         )}
       </ScrollView>
 
-      <View style={styles.ctaWrap}>
+      <View style={[styles.ctaWrap, { paddingBottom: Math.max(insets.bottom, 20) }]}>
         <Pressable onPress={handleNext} disabled={!canNext} style={{ opacity: canNext ? 1 : 0.45 }}>
           <LinearGradient colors={gradients.orangeButton} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
             <Text style={styles.ctaLabel}>{obStep >= TOTAL_STEPS - 1 ? 'Xem cơ hội của em →' : 'Tiếp tục →'}</Text>
           </LinearGradient>
         </Pressable>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

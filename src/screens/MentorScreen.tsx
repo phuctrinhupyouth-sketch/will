@@ -5,8 +5,10 @@ import { fonts } from '../theme/typography';
 import { useApp } from '../context/AppContext';
 import { GradientHeader } from '../components/ui';
 import { WaveDivider } from '../components/WaveDivider';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 export default function MentorScreen() {
+  useStatusBarStyle('light-content');
   const { mentorForm, submitMentorForm, resetMentorForm } = useApp();
   const [name, setName] = useState('');
   const [program, setProgram] = useState('');
@@ -28,7 +30,7 @@ export default function MentorScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <GradientHeader colorsArr={gradients.teal}>
           <View style={styles.sunDot} />
           <Text style={styles.title}>Trở thành Cố vấn 🤝</Text>

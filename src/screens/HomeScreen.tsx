@@ -10,6 +10,7 @@ import { OwlIcon } from '../components/OwlMascot';
 import { WaveDivider } from '../components/WaveDivider';
 import { OPPORTUNITIES, deadlineChipColors, matchColor, CategoryKey } from '../data/opportunities';
 import type { RootStackParamList } from '../navigation/types';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -21,6 +22,7 @@ const FILTERS: { key: 'all' | CategoryKey; label: string }[] = [
 ];
 
 export default function HomeScreen() {
+  useStatusBarStyle('light-content');
   const navigation = useNavigation<Nav>();
   const app = useApp();
   const { profile, streak, roadmap, roadmapGoal, toggleRoadmapStep, homeFilter, setHomeFilter } = app;

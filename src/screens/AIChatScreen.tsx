@@ -14,12 +14,14 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, gradients } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { useApp } from '../context/AppContext';
 import { BackButton } from '../components/ui';
 import { OwlIcon } from '../components/OwlMascot';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AIChat'>;
 
@@ -46,6 +48,8 @@ function TypingDot({ delay }: { delay: number }) {
 }
 
 export default function AIChatScreen({ navigation }: Props) {
+  useStatusBarStyle('light-content');
+  const insets = useSafeAreaInsets();
   const { chatMessages, chatLoading, sendChat, seedChatIfEmpty } = useApp();
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollView>(null);
@@ -65,7 +69,7 @@ export default function AIChatScreen({ navigation }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <LinearGradient colors={[gradients.purple[0], gradients.purple[1]]} style={styles.header}>
+      <LinearGradient colors={[gradients.purple[0], gradients.purple[1]]} style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <BackButton onPress={() => navigation.goBack()} light />
         <View style={styles.headerIcon}>
           <OwlIcon size={32} />
@@ -117,7 +121,7 @@ export default function AIChatScreen({ navigation }: Props) {
         </ScrollView>
       )}
 
-      <View style={styles.inputRow}>
+      <View style={[styles.inputRow, { paddingBottom: Math.max(insets.bottom, 14) }]}>
         <TextInput
           value={input}
           onChangeText={setInput}

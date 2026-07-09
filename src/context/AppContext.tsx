@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo, useState, useCallback } from 'react';
+import React, { createContext, useContext, useMemo, useState, useCallback, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface Profile {
   name: string;
@@ -54,6 +55,9 @@ interface MentorForm {
 }
 
 interface AppContextValue {
+  /** True once persisted state has been loaded from disk (or determined absent). */
+  hydrated: boolean;
+
   onboarded: boolean;
   setOnboarded: (v: boolean) => void;
   obStep: number;
@@ -187,7 +191,20 @@ function generateOwlReply(userText: string): string {
 const GREETING =
   'Chào bạn, mình là Owl — cố vấn AI của LearnBridge 🦉 Bạn đang cảm thấy hơi mông lung, hay lo mình chưa đủ giỏi? Đừng ngại nhé — cứ hỏi mình bất cứ điều gì về học bổng, hồ sơ hay chuyện học, mình ở đây cùng bạn.';
 
+const STORAGE_KEY = 'learnbridge:v1';
+
+interface PersistedShape {
+  onboarded: boolean;
+  obStep: number;
+  profile: Profile;
+  roadmap: RoadmapStep[];
+  chatMessages: ChatMessage[];
+  menteeState: Record<string, { sent: boolean; message: string }>;
+  mentorForm: MentorForm;
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [hydrated, setHydrated] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const [obStep, setObStep] = useState(0);
   const [profile, setProfile] = useState<Profile>(emptyProfile);
@@ -199,6 +216,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [mapProvince, setMapProvince] = useState<string | null>(null);
   const [menteeState, setMenteeState] = useState<Record<string, { sent: boolean; message: string }>>({});
   const [mentorForm, setMentorFormState] = useState<MentorForm>({ submitted: false, name: '' });
+
+  // Hydrate persisted state once on launch.
+  useEffect(() => {
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw) as Partial<PersistedShape>;
+          if (typeof saved.onboarded === 'boolean') setOnboarded(saved.onboarded);
+          if (typeof saved.obStep === 'number') setObStep(saved.obStep);
+          if (saved.profile) setProfile({ ...emptyProfile, ...saved.profile });
+          if (saved.roadmap) setRoadmap(saved.roadmap);
+          if (saved.chatMessages) setChatMessages(saved.chatMessages);
+          if (saved.menteeState) setMenteeState(saved.menteeState);
+          if (saved.mentorForm) setMentorFormState(saved.mentorForm);
+        }
+      } catch {
+        // Corrupt or unavailable storage — fall back to defaults.
+      } finally {
+        setHydrated(true);
+      }
+    })();
+  }, []);
+
+  // Persist on every relevant change, once initial hydration has settled
+  // (otherwise this would overwrite storage with defaults during load).
+  useEffect(() => {
+    if (!hydrated) return;
+    const payload: PersistedShape = { onboarded, obStep, profile, roadmap, chatMessages, menteeState, mentorForm };
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload)).catch(() => {});
+  }, [hydrated, onboarded, obStep, profile, roadmap, chatMessages, menteeState, mentorForm]);
 
   const setProfileField = useCallback(<K extends keyof Profile>(key: K, value: Profile[K]) => {
     setProfile((p) => ({ ...p, [key]: value }));
@@ -253,6 +301,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const value = useMemo<AppContextValue>(
     () => ({
+      hydrated,
       onboarded,
       setOnboarded,
       obStep,
@@ -282,7 +331,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetMentorForm,
     }),
     [
-      onboarded, obStep, profile, setProfileField, toggleInterest, roadmap, toggleRoadmapStep,
+      hydrated, onboarded, obStep, profile, setProfileField, toggleInterest, roadmap, toggleRoadmapStep,
       homeFilter, chatMessages, chatLoading, sendChat, seedChatIfEmpty, mapFilter, mapProvince,
       menteeState, setMenteeMessage, sendMentee, mentorForm, submitMentorForm, resetMentorForm,
     ],

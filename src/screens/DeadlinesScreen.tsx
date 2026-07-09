@@ -6,8 +6,10 @@ import { useApp } from '../context/AppContext';
 import { GradientHeader } from '../components/ui';
 import { WaveDivider } from '../components/WaveDivider';
 import { OPPORTUNITIES, reminderChipColors } from '../data/opportunities';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 export default function DeadlinesScreen() {
+  useStatusBarStyle('light-content');
   const { profile } = useApp();
   const givenName = profile.name.trim().split(/\s+/).pop() || 'bạn';
   const sorted = [...OPPORTUNITIES].sort((a, b) => a.days - b.days);

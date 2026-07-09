@@ -1,17 +1,24 @@
 {
   "expo": {
-    "name": "will",
-    "slug": "will",
+    "name": "LearnBridge",
+    "slug": "learnbridge",
+    "scheme": "learnbridge",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#FDF5EC",
+    "splash": {
+      "backgroundColor": "#FDF5EC"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.learnbridge.app"
     },
     "android": {
+      "package": "com.learnbridge.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FDF5EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

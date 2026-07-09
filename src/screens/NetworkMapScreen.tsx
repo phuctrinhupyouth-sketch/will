@@ -17,12 +17,14 @@ import {
   NetworkFilterKey,
 } from '../data/network';
 import type { RootStackParamList } from '../navigation/types';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 const CANVAS_H = 300;
 
 export default function NetworkMapScreen() {
+  useStatusBarStyle('light-content');
   const navigation = useNavigation<Nav>();
   const app = useApp();
   const { profile, mapFilter, setMapFilter } = app;

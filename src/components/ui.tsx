@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { BackIcon } from './TabIcons';
@@ -107,6 +108,7 @@ export function GradientHeader({
   style?: StyleProp<ViewStyle>;
   rounded?: boolean;
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <LinearGradient
       colors={colorsArr}
@@ -116,6 +118,7 @@ export function GradientHeader({
         styles.gradientHeader,
         rounded && { borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
         style,
+        { paddingTop: insets.top + 14 },
       ]}
     >
       {children}

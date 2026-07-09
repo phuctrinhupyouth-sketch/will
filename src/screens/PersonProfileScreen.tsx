@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, gradients } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { BackButton } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { PEOPLE, ROLE_META, normalizeProvince } from '../data/network';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PersonProfile'>;
 
 export default function PersonProfileScreen({ route, navigation }: Props) {
+  useStatusBarStyle('light-content');
+  const insets = useSafeAreaInsets();
   const person = PEOPLE.find((p) => p.id === route.params.id) ?? PEOPLE[0];
   const role = ROLE_META[person.role];
   const { menteeState, setMenteeMessage, sendMentee } = useApp();
@@ -24,9 +28,9 @@ export default function PersonProfileScreen({ route, navigation }: Props) {
   };
 
   return (
-    <View style={styles.screen}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={gradients.purple} style={styles.header}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <LinearGradient colors={gradients.purple} style={[styles.header, { paddingTop: insets.top + 14 }]}>
           <BackButton onPress={() => navigation.goBack()} light />
           <View style={styles.headerTop}>
             <View style={[styles.avatar, { backgroundColor: person.color }]}>
@@ -75,7 +79,7 @@ export default function PersonProfileScreen({ route, navigation }: Props) {
         </View>
       </ScrollView>
 
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 20) }]}>
         {person.mentor ? (
           mentee.sent ? (
             <View style={styles.sentBox}>
@@ -104,7 +108,7 @@ export default function PersonProfileScreen({ route, navigation }: Props) {
           <Text style={styles.cheerText}>🌱 Bạn này đang trên hành trình apply — hãy dõi theo và cổ vũ nhé!</Text>
         )}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -1,24 +1,29 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { BackButton } from '../components/ui';
 import { OPPORTUNITIES, deadlineChipColors, matchColor } from '../data/opportunities';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OpportunityDetail'>;
 
 export default function OpportunityDetailScreen({ route, navigation }: Props) {
+  useStatusBarStyle('dark-content');
+  const insets = useSafeAreaInsets();
   const opp = OPPORTUNITIES.find((o) => o.id === route.params.id) ?? OPPORTUNITIES[0];
   const chip = deadlineChipColors(opp.days);
   const mFg = matchColor(opp.match);
   const [saved, setSaved] = useState(false);
+  const [applied, setApplied] = useState(false);
 
   return (
     <View style={styles.screen}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={[styles.header, { backgroundColor: opp.catBg }]}>
+        <View style={[styles.header, { backgroundColor: opp.catBg, paddingTop: insets.top + 14 }]}>
           <BackButton onPress={() => navigation.goBack()} />
           <View style={styles.headerChipsRow}>
             <View style={styles.catChip}>
@@ -80,12 +85,16 @@ export default function OpportunityDetailScreen({ route, navigation }: Props) {
         </View>
       </ScrollView>
 
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 20) }]}>
         <Pressable style={styles.saveBtn} onPress={() => setSaved((s) => !s)}>
           <Text style={{ fontSize: 20, color: saved ? colors.orange : colors.textMuted2 }}>{saved ? '♥' : '♡'}</Text>
         </Pressable>
-        <Pressable style={styles.applyBtn}>
-          <Text style={styles.applyBtnText}>Bắt đầu hồ sơ →</Text>
+        <Pressable
+          style={[styles.applyBtn, applied && styles.applyBtnDone]}
+          disabled={applied}
+          onPress={() => setApplied(true)}
+        >
+          <Text style={styles.applyBtnText}>{applied ? '✓ Đã bắt đầu hồ sơ' : 'Bắt đầu hồ sơ →'}</Text>
         </Pressable>
       </View>
     </View>
@@ -131,6 +140,9 @@ const styles = StyleSheet.create({
   applyBtn: {
     flex: 1, backgroundColor: colors.orange, borderRadius: 14, paddingVertical: 14, alignItems: 'center',
     shadowColor: colors.orange, shadowOpacity: 0.32, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 4,
+  },
+  applyBtnDone: {
+    backgroundColor: colors.teal, shadowColor: colors.teal,
   },
   applyBtnText: { fontFamily: fonts.display700, fontSize: 15, color: '#fff' },
 });

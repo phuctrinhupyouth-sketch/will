@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Line, G } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, gradients } from '../theme/colors';
@@ -9,6 +10,7 @@ import { fonts } from '../theme/typography';
 import { OwlHero } from '../components/OwlMascot';
 import { LogoMark } from '../components/Logo';
 import { WaveDividerTall } from '../components/WaveDivider';
+import { useStatusBarStyle } from '../hooks/useStatusBarStyle';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
@@ -38,6 +40,8 @@ function StarIcon({ size, color, opacity }: { size: number; color: string; opaci
 }
 
 export default function WelcomeScreen({ navigation }: Props) {
+  useStatusBarStyle('light-content');
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const bob = useLoop(2000);
   const spin = useRef(new Animated.Value(0)).current;
@@ -98,7 +102,7 @@ export default function WelcomeScreen({ navigation }: Props) {
       </View>
 
       {/* logo lockup */}
-      <View style={styles.logoRow}>
+      <View style={[styles.logoRow, { paddingTop: insets.top + 14 }]}>
         <View style={styles.logoTile}>
           <LogoMark size={30} />
         </View>
@@ -129,7 +133,7 @@ export default function WelcomeScreen({ navigation }: Props) {
         </Text>
       </View>
 
-      <View style={styles.bottomBlock}>
+      <View style={[styles.bottomBlock, { paddingBottom: Math.max(insets.bottom + 14, 44) }]}>
         <View style={styles.socialRow}>
           <View style={styles.avatarStack}>
             <View style={[styles.avatar, { backgroundColor: '#FFD9C2' }]}><Text>👧</Text></View>

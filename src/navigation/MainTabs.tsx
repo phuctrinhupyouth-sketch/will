@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MainTabParamList } from './types';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
@@ -12,13 +13,20 @@ import MentorScreen from '../screens/MentorScreen';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabs() {
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.orange,
         tabBarInactiveTintColor: colors.textMuted2,
-        tabBarStyle: { backgroundColor: 'rgba(253,245,236,.96)', borderTopColor: 'rgba(42,32,22,.07)', height: 84, paddingTop: 8 },
+        tabBarStyle: {
+          backgroundColor: 'rgba(253,245,236,.96)',
+          borderTopColor: 'rgba(42,32,22,.07)',
+          height: 56 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: insets.bottom,
+        },
         tabBarLabelStyle: { fontFamily: fonts.body600, fontSize: 10 },
       }}
     >
